@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Event Booking Portal</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f0f0;
+      padding: 40px;
+    }
+    .container {
+      width: 420px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin: auto;
+    }
+    input {
+      width: 95%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: royalblue;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: navy;
+    }
+    .event-card {
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      background: #eaeaea;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+// ------------------- CHILD COMPONENT -------------------
+function EventCard({ name, onBook }) {
+  return (
+    <div className="event-card">
+      <h4>{name}</h4>
+      <button onClick={onBook}>Book Event</button>
+    </div>
+  );
+}
+
+// ------------------- MAIN APP COMPONENT -------------------
+function App() {
+  const [user, setUser] = React.useState(null);
+  const [bookedEvents, setBookedEvents] = React.useState([]);
+
+  // ---------------- LOGIN HANDLER ----------------
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const name = e.target.name.value;
+    const email = e.target.email.value;
+
+    if (!name || !email) {
+      alert("Enter valid details!");
+      return;
+    }
+
+    setUser({ name, email });
+  };
+
+  // ---------------- MEMOIZED HANDLER ----------------
+  const handleBookEvent = React.useCallback((eventName) => {
+    setBookedEvents(prev => [...prev, eventName]);
+    alert(`Event booked: ${eventName}`);
+  }, []);
+
+  const events = ["Tech Conference", "Music Festival", "Startup Meetup"];
+
+  if (!user) {
+    return (
+      <div className="container">
+        <h2>Login</h2>
+        <form onSubmit={handleLogin}>
+          <input type="text" name="name" placeholder="Enter Your Name" />
+          <input type="email" name="email" placeholder="Enter Your Email" />
+          <button type="submit">Login</button>
+        </form>
+      </div>
+    );
+  }
+
+  // ---------------- DASHBOARD ----------------
+  return (
+    <div className="container">
+      <h2>Welcome, {user.name}</h2>
+      <p>Email: {user.email}</p>
+
+      <h3>Available Events</h3>
+      {events.map((event, index) => (
+        <EventCard
+          key={index}
+          name={event}
+          onBook={() => handleBookEvent(event)}
+        />
+      ))}
+
+      <h3>Booked Events</h3>
+      {bookedEvents.length === 0 ? (
+        <p>No events booked yet.</p>
+      ) : (
+        <ul>
+          {bookedEvents.map((ev, i) => (
+            <li key={i}>{ev}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+
+</body>
+</html>
